@@ -1,0 +1,6 @@
+{
+  "name": "KAUSHLIFY — Where Skills Meet Opportunities",
+  "description": "Skill-based recruitment and opportunity platform built on Proof Over Pedigree with blind evaluation, transparent matching, and multilingual support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
