@@ -46,7 +46,7 @@ export const PublicFooter: React.FC = () => {
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
                 <button type="button" onClick={() => navigate('login')} className="hover:text-white cursor-pointer">
-                  Demo Login
+                  Login
                 </button>
               </li>
               <li>
@@ -59,7 +59,7 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} KAUSHLIFY. Prototype demonstration using local demo data.</p>
+          <p>© {new Date().getFullYear()} KAUSHLIFY. Local browser storage unless Supabase is connected.</p>
           <p>Rule-based scoring engine · Built for fair, skill-first evaluation</p>
         </div>
       </div>

@@ -182,7 +182,7 @@ export const ProjectsCertsPage: React.FC = () => {
                 </div>
                 <label className="flex h-11 items-center justify-center gap-2 rounded-lg border border-dashed border-white/20 bg-[#080F20] px-3 text-xs text-slate-300 hover:border-cyan-400/50 cursor-pointer">
                   <Upload className="h-4 w-4 text-cyan-300" />
-                  <span>{certFileName || 'Attach supporting PDF / PNG / JPG (demo metadata)'}</span>
+                  <span>{certFileName || 'Attach supporting PDF / PNG / JPG'}</span>
                   <input
                     type="file"
                     accept=".pdf,.png,.jpg,.jpeg"

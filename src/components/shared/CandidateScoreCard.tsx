@@ -45,7 +45,7 @@ export const CandidateScoreCard: React.FC<CandidateScoreCardProps> = ({ match, c
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-4 pb-3 border-b border-white/10">
         <div>
-          <p className="text-xs text-slate-400">Rule-Based Demo Scoring Engine (not a trained AI model)</p>
+          <p className="text-xs text-slate-400">Rule-Based Scoring Engine (not a trained AI model)</p>
           <p className="font-display text-lg font-semibold text-white mt-0.5">Weighted Skill Alignment</p>
         </div>
         <div className="text-right">

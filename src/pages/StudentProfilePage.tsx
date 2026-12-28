@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Upload, ShieldCheck } from 'lucide-react';
+import { Plus, Trash2, Upload, ShieldCheck, Camera, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '../lib/i18n';
 import { SupportedLanguage } from '../types';
@@ -124,6 +124,34 @@ export const StudentProfilePage: React.FC = () => {
     updateStudentProfile(student.id, { resumeFileName: file.name });
   };
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      pushToast('Invalid file type', 'Please select a PNG, JPG, or WebP image.', 'error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      pushToast('Image too large', 'Please upload a photo smaller than 2 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateStudentProfile(student.id, { photoUrl: reader.result });
+      }
+    };
+    reader.onerror = () => {
+      pushToast('Upload failed', 'Could not read the selected image file.', 'error');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleRemovePhoto = () => {
+    updateStudentProfile(student.id, { photoUrl: undefined });
+  };
+
   return (
     <DashboardShell
       pageTitle="Candidate Profile"
@@ -132,8 +160,8 @@ export const StudentProfilePage: React.FC = () => {
       <div className="grid lg:grid-cols-12 gap-6">
         <form onSubmit={handleSave} className="lg:col-span-8 space-y-6">
           <Card>
-            <CardHeader className="flex-row items-center gap-4">
-              <div className="h-16 w-16 rounded-xl overflow-hidden border border-white/15 shrink-0">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="h-20 w-20 rounded-xl overflow-hidden border border-white/15 shrink-0 bg-[#080F20]">
                 <MediaFallback
                   src={student.photoUrl}
                   alt={student.fullName}
@@ -141,9 +169,36 @@ export const StudentProfilePage: React.FC = () => {
                   fallbackLabel={student.anonymousId}
                 />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <CardTitle>Personal &amp; Contact Information</CardTitle>
-                <CardDescription>Protected under blind recruitment until authorized reveal.</CardDescription>
+                <CardDescription>
+                  Your photo and personal details stay protected under blind recruitment until authorized reveal.
+                </CardDescription>
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <label className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/8 hover:bg-white/14 px-3 text-xs font-medium text-white cursor-pointer transition-colors">
+                    <Camera className="h-3.5 w-3.5 text-cyan-300" />
+                    {student.photoUrl ? 'Change Photo' : 'Add Self Photo'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={handlePhotoUpload}
+                    />
+                  </label>
+                  {student.photoUrl && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleRemovePhoto}
+                      className="hover:text-rose-300"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Remove
+                    </Button>
+                  )}
+                  <span className="text-[11px] text-slate-500">PNG/JPG/WebP, max 2 MB</span>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="grid sm:grid-cols-2 gap-4">
@@ -316,7 +371,7 @@ export const StudentProfilePage: React.FC = () => {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Resume Upload</CardTitle>
-              <CardDescription>Stored locally for demo preview; redacted before identity reveal.</CardDescription>
+              <CardDescription>Stored locally in your browser; redacted before identity reveal.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {student.resumeFileName ? (

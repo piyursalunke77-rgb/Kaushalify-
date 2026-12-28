@@ -72,7 +72,7 @@ export const OpportunitiesPage: React.FC = () => {
 
   const handleQuickApply = (jobId: string) => {
     if (!state.currentUser) {
-      pushToast('Sign in to apply', 'Use the student demo account to apply anonymously.', 'error');
+      pushToast('Sign in to apply', 'Create or sign in to a student account to apply anonymously.', 'error');
       navigate('login');
       return;
     }
@@ -152,7 +152,7 @@ export const OpportunitiesPage: React.FC = () => {
           Showing <span className="font-mono text-white tabular-nums">{filteredJobs.length}</span> of{' '}
           {state.jobs.filter((j) => j.status === 'active').length} open opportunities
         </span>
-        {student && <span>Sorted by your demo rule-based match score</span>}
+        {student && <span>Sorted by your rule-based match score</span>}
       </div>
 
       {/* Results list */}

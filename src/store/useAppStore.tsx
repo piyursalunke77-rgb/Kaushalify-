@@ -8,6 +8,7 @@ import {
   CurrentUser,
   JobApplication,
   JobOpportunity,
+  LoginEvent,
   NotificationItem,
   ProjectItem,
   RecruiterProfile,
@@ -15,19 +16,12 @@ import {
   SupportedLanguage,
   UserRole,
 } from '../types';
-import {
-  DEMO_ACCOUNTS,
-  INITIAL_APPLICATIONS,
-  INITIAL_AUDIT_LOGS,
-  INITIAL_JOBS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_RECRUITERS,
-  INITIAL_STUDENTS,
-} from '../data/seedData';
 import { generateId } from '../lib/utils';
 import { getLanguageDir } from '../lib/i18n';
 
-const STORAGE_KEY = 'kaushlify_demo_state_v1';
+export const MAX_ADMIN_ACCOUNTS = 5;
+const STORAGE_KEY = 'kaushlify_state_v2';
+const LEGACY_STORAGE_KEY = 'kaushlify_demo_state_v1';
 
 interface ToastMessage {
   id: string;
@@ -43,49 +37,94 @@ interface PersistedState {
   applications: JobApplication[];
   notifications: NotificationItem[];
   auditLogs: AuditLogEntry[];
+  loginEvents: LoginEvent[];
   registeredUsers: CurrentUser[];
   currentUser: CurrentUser | null;
   language: SupportedLanguage;
   compareStudentIds: string[];
+  nextStudentSequence: number;
 }
 
 const DEFAULT_STATE: PersistedState = {
-  students: INITIAL_STUDENTS,
-  recruiters: INITIAL_RECRUITERS,
-  jobs: INITIAL_JOBS,
-  applications: INITIAL_APPLICATIONS,
-  notifications: INITIAL_NOTIFICATIONS,
-  auditLogs: INITIAL_AUDIT_LOGS,
-  registeredUsers: DEMO_ACCOUNTS.map((a, idx) => ({
-    id: a.role === 'student' ? 'stu_1' : a.role === 'recruiter' ? 'rec_1' : `adm_${idx}`,
-    role: a.role,
-    email: a.email,
-    name: a.name,
-    password: a.password,
-    preferredLanguage: 'en',
-  })),
+  students: [],
+  recruiters: [],
+  jobs: [],
+  applications: [],
+  notifications: [],
+  auditLogs: [],
+  loginEvents: [],
+  registeredUsers: [],
   currentUser: null,
   language: 'en',
-  compareStudentIds: ['stu_2', 'stu_1', 'stu_11'],
+  compareStudentIds: [],
+  nextStudentSequence: 0,
 };
+
+function formatAnonymousId(seq: number): string {
+  return `ANS${String(seq).padStart(3, '0')}`;
+}
+
+function getNextAnonymousSequence(students: StudentProfile[], savedSeq?: number): number {
+  let maxFromStudents = -1;
+  for (const s of students) {
+    const match = /^ANS(\d+)$/.exec(s.anonymousId);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (!Number.isNaN(n) && n > maxFromStudents) {
+        maxFromStudents = n;
+      }
+    }
+  }
+  return Math.max(savedSeq ?? 0, maxFromStudents + 1);
+}
+
+function migrateLegacyAnonymousIds(
+  students: StudentProfile[],
+  savedSeq?: number
+): { students: StudentProfile[]; nextStudentSequence: number } {
+  let nextSeq = getNextAnonymousSequence(students, savedSeq);
+  const needsMigration = students.some((s) => !/^ANS\d+$/.test(s.anonymousId));
+  if (!needsMigration) {
+    return { students, nextStudentSequence: nextSeq };
+  }
+
+  // Assign oldest legacy students first so the earliest student receives ANS000
+  const legacyIndices = students
+    .map((s, idx) => ({ idx, joinedAt: s.joinedAt || '', isLegacy: !/^ANS\d+$/.test(s.anonymousId) }))
+    .filter((item) => item.isLegacy)
+    .sort((a, b) => a.joinedAt.localeCompare(b.joinedAt));
+
+  const updated = [...students];
+  for (const item of legacyIndices) {
+    updated[item.idx] = { ...updated[item.idx], anonymousId: formatAnonymousId(nextSeq) };
+    nextSeq += 1;
+  }
+  return { students: updated, nextStudentSequence: nextSeq };
+}
 
 function loadInitialState(): PersistedState {
   try {
+    // Remove legacy pre-seeded demo cache if present
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const migrated = migrateLegacyAnonymousIds(
+      parsed.students ?? DEFAULT_STATE.students,
+      parsed.nextStudentSequence
+    );
     return {
       ...DEFAULT_STATE,
       ...parsed,
-      students: parsed.students?.length ? parsed.students : DEFAULT_STATE.students,
-      recruiters: parsed.recruiters?.length ? parsed.recruiters : DEFAULT_STATE.recruiters,
-      jobs: parsed.jobs?.length ? parsed.jobs : DEFAULT_STATE.jobs,
+      students: migrated.students,
+      nextStudentSequence: migrated.nextStudentSequence,
+      recruiters: parsed.recruiters ?? DEFAULT_STATE.recruiters,
+      jobs: parsed.jobs ?? DEFAULT_STATE.jobs,
       applications: parsed.applications ?? DEFAULT_STATE.applications,
       notifications: parsed.notifications ?? DEFAULT_STATE.notifications,
       auditLogs: parsed.auditLogs ?? DEFAULT_STATE.auditLogs,
-      registeredUsers: parsed.registeredUsers?.length
-        ? parsed.registeredUsers
-        : DEFAULT_STATE.registeredUsers,
+      loginEvents: parsed.loginEvents ?? DEFAULT_STATE.loginEvents,
+      registeredUsers: parsed.registeredUsers ?? DEFAULT_STATE.registeredUsers,
       compareStudentIds: parsed.compareStudentIds ?? DEFAULT_STATE.compareStudentIds,
     };
   } catch {
@@ -194,7 +233,7 @@ function getDefaultHomeForRole(role: UserRole): AppRoute {
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(loadInitialState);
   const [route, setRoute] = useState<AppRoute>('landing');
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(INITIAL_JOBS[0].id);
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const supabaseConfigured = Boolean(
@@ -276,10 +315,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (email: string, password: string) => {
       const normalized = email.trim().toLowerCase();
       const found = state.registeredUsers.find(
-        (u) => u.email.toLowerCase() === normalized && (u.password ?? 'demo123') === password
+        (u) => u.email.toLowerCase() === normalized && u.password === password
       );
       if (!found) {
-        return { ok: false, error: 'Invalid email or password. Try a demo account below.' };
+        return { ok: false, error: 'Invalid email or password. Please check your credentials or create an account.' };
       }
 
       if (found.role === 'student') {
@@ -295,9 +334,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
 
+      const now = new Date().toISOString();
+      let loginDetail = 'Administrator sign-in';
+      if (found.role === 'student') {
+        const stu = state.students.find((s) => s.id === found.id);
+        loginDetail = stu
+          ? `${stu.anonymousId} · ${stu.degree || 'Student'} (${stu.branch || '—'})${stu.college ? ` · ${stu.college}` : ''}`
+          : 'Student sign-in';
+      } else if (found.role === 'recruiter') {
+        const rec = state.recruiters.find((r) => r.id === found.id);
+        loginDetail = rec
+          ? `${rec.companyName} · ${rec.designation}${rec.companyLocation ? ` · ${rec.companyLocation}` : ''}`
+          : 'Recruiter sign-in';
+      }
+
+      const event: LoginEvent = {
+        id: generateId('login'),
+        userId: found.id,
+        role: found.role,
+        name: found.name,
+        email: found.email,
+        detail: loginDetail,
+        timestamp: now,
+      };
+
+      const updatedUser: CurrentUser = {
+        ...found,
+        lastLoginAt: now,
+        loginCount: (found.loginCount ?? 0) + 1,
+      };
+
       setState((prev) => ({
         ...prev,
-        currentUser: found,
+        students:
+          found.role === 'student'
+            ? prev.students.map((s) =>
+                s.id === found.id
+                  ? { ...s, lastLoginAt: now, loginCount: (s.loginCount ?? 0) + 1 }
+                  : s
+              )
+            : prev.students,
+        recruiters:
+          found.role === 'recruiter'
+            ? prev.recruiters.map((r) =>
+                r.id === found.id
+                  ? { ...r, lastLoginAt: now, loginCount: (r.loginCount ?? 0) + 1 }
+                  : r
+              )
+            : prev.recruiters,
+        registeredUsers: prev.registeredUsers.map((u) =>
+          u.id === found.id ? updatedUser : u
+        ),
+        loginEvents: [event, ...prev.loginEvents],
+        currentUser: updatedUser,
         language: found.preferredLanguage || prev.language,
       }));
       setRoute(getDefaultHomeForRole(found.role));
@@ -322,6 +411,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return { ok: false, error: 'An account with this email already exists.' };
       }
 
+      if (payload.role === 'admin') {
+        const currentAdminCount = state.registeredUsers.filter((u) => u.role === 'admin').length;
+        if (currentAdminCount >= MAX_ADMIN_ACCOUNTS) {
+          return {
+            ok: false,
+            error: `Maximum limit of ${MAX_ADMIN_ACCOUNTS} administrator accounts has been reached.`,
+          };
+        }
+      }
+
+      const now = new Date().toISOString();
       const newId = generateId(payload.role === 'student' ? 'stu' : payload.role === 'recruiter' ? 'rec' : 'adm');
       const newUser: CurrentUser = {
         id: newId,
@@ -330,15 +430,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         email: normalizedEmail,
         password: payload.password,
         preferredLanguage: payload.preferredLanguage,
+        joinedAt: now,
+        lastLoginAt: now,
+        loginCount: 1,
       };
 
       setState((prev) => {
         const nextStudents = [...prev.students];
         const nextRecruiters = [...prev.recruiters];
+        let nextStudentSequence = prev.nextStudentSequence ?? 0;
+        let loginDetail = 'Administrator account created';
         if (payload.role === 'student') {
+          const seq = getNextAnonymousSequence(prev.students, prev.nextStudentSequence);
+          const anonId = formatAnonymousId(seq);
+          nextStudentSequence = seq + 1;
           nextStudents.unshift({
             id: newId,
-            anonymousId: `ANON-K${Math.floor(1000 + Math.random() * 8999)}`,
+            anonymousId: anonId,
             fullName: payload.name.trim(),
             email: normalizedEmail,
             phone: '',
@@ -363,21 +471,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             skillPoints: 100,
             assessmentHistory: [],
             accountStatus: 'active',
-            joinedAt: new Date().toISOString(),
+            joinedAt: now,
+            lastLoginAt: now,
+            loginCount: 1,
           });
+          loginDetail = `${anonId} · B.Tech (Computer Science) · Registered`;
         } else if (payload.role === 'recruiter') {
+          const company = payload.companyName?.trim() || 'New Company';
+          const desig = payload.designation?.trim() || 'Talent Partner';
           nextRecruiters.unshift({
             id: newId,
             fullName: payload.name.trim(),
             email: normalizedEmail,
-            designation: payload.designation?.trim() || 'Talent Partner',
-            companyName: payload.companyName?.trim() || 'New Company',
+            designation: desig,
+            companyName: company,
             companyIndustry: 'Technology',
             companyLocation: 'India',
             accountStatus: 'active',
-            joinedAt: new Date().toISOString(),
+            joinedAt: now,
+            lastLoginAt: now,
+            loginCount: 1,
           });
+          loginDetail = `${company} · ${desig} · Registered`;
         }
+
+        const loginEvent: LoginEvent = {
+          id: generateId('login'),
+          userId: newId,
+          role: payload.role,
+          name: payload.name.trim(),
+          email: normalizedEmail,
+          detail: loginDetail,
+          timestamp: now,
+        };
 
         const welcomeNotif: NotificationItem = {
           id: generateId('not'),
@@ -392,14 +518,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               ? 'Publish your first skill-weighted job post to evaluate anonymous candidates.'
               : 'Administrator dashboard is ready.',
           read: false,
-          createdAt: new Date().toISOString(),
+          createdAt: now,
         };
 
         return {
           ...prev,
           students: nextStudents,
           recruiters: nextRecruiters,
+          nextStudentSequence,
           registeredUsers: [...prev.registeredUsers, newUser],
+          loginEvents: [loginEvent, ...prev.loginEvents],
           currentUser: newUser,
           language: payload.preferredLanguage,
           notifications: [welcomeNotif, ...prev.notifications],
@@ -981,11 +1109,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const resetDemoData = useCallback(() => {
+    if (state.currentUser?.role !== 'admin') {
+      pushToast('Access denied', 'Only administrators can clear platform data.', 'error');
+      return;
+    }
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     setState(DEFAULT_STATE);
+    setSelectedJobId(null);
     setRoute('landing');
-    pushToast('Demo data reset', 'Restored all default students, jobs, applications, and logs.', 'success');
-  }, [pushToast]);
+    pushToast('Local data cleared', 'All locally stored accounts, jobs, and records have been removed.', 'success');
+  }, [state.currentUser?.role, pushToast]);
 
   return (
     <AppContext.Provider

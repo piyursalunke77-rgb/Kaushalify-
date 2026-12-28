@@ -19,7 +19,7 @@ export const ManageJobsPage: React.FC = () => {
   const [editingJobId, setEditingJobId] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: '',
-    companyName: recruiter?.companyName || 'RazorStack Technologies',
+    companyName: recruiter?.companyName || '',
     description: '',
     requiredSkills: 'React, JavaScript, SQL',
     minProficiency: 75,
@@ -45,7 +45,7 @@ export const ManageJobsPage: React.FC = () => {
     setEditingJobId(null);
     setForm({
       title: '',
-      companyName: recruiter?.companyName || 'RazorStack Technologies',
+      companyName: recruiter?.companyName || '',
       description: '',
       requiredSkills: 'React, JavaScript, SQL',
       minProficiency: 75,

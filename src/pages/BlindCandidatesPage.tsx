@@ -83,7 +83,7 @@ export const BlindCandidatesPage: React.FC = () => {
           <div className="md:col-span-4 relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Filter by ANON-ID or skill..."
+              placeholder="Filter by ANS ID or skill..."
               value={skillQuery}
               onChange={(e) => setSkillQuery(e.target.value)}
               className="pl-9"
@@ -137,7 +137,7 @@ export const BlindCandidatesPage: React.FC = () => {
                       <p className="font-mono text-2xl font-semibold text-cyan-300 tabular-nums">
                         {match.overallScore}%
                       </p>
-                      <p className="text-[11px] text-slate-500">Demo match</p>
+                      <p className="text-[11px] text-slate-500">Match score</p>
                     </div>
                   </div>
 

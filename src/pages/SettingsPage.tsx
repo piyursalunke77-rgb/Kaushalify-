@@ -13,7 +13,7 @@ export const SettingsPage: React.FC = () => {
   return (
     <DashboardShell
       pageTitle="Settings & Language"
-      subtitle="Configure your preferred interface language and inspect demo persistence details."
+      subtitle="Configure your preferred interface language and manage local browser storage."
     >
       <div className="grid lg:grid-cols-12 gap-6">
         <Card className="lg:col-span-8">
@@ -69,7 +69,7 @@ export const SettingsPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <p className="text-slate-200 font-medium">
-                {supabaseConfigured ? 'Supabase environment detected' : 'Local persistent demo mode'}
+                {supabaseConfigured ? 'Supabase environment detected' : 'Local browser storage mode'}
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 {supabaseConfigured
@@ -79,18 +79,31 @@ export const SettingsPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Reset Prototype Data</CardTitle>
-              <CardDescription>Restore the original 12 students, 5 companies, 11 jobs, and logs.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="destructive" className="w-full" onClick={resetDemoData}>
-                <RotateCcw className="h-4 w-4" />
-                Reset Demo Data
-              </Button>
-            </CardContent>
-          </Card>
+          {state.currentUser?.role === 'admin' ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Clear Local Data</CardTitle>
+                <CardDescription>
+                  Admin-only control: remove all locally stored accounts, jobs, applications, and logs in this browser.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button variant="destructive" className="w-full" onClick={resetDemoData}>
+                  <RotateCcw className="h-4 w-4" />
+                  Clear Local Data
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Data Reset Access</CardTitle>
+                <CardDescription>
+                  Platform data reset is restricted exclusively to Administrator accounts.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          )}
         </div>
       </div>
     </DashboardShell>

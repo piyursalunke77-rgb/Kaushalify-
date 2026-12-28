@@ -46,7 +46,7 @@ const WORKFLOW_STEPS = [
     title: 'Review anonymous profiles',
     role: 'Recruiter',
     detail:
-      'Evaluate ANON-IDs side by side without seeing names, photos, college names, gender, or personal links — removing pedigree bias.',
+      'Evaluate ANS IDs (ANS000, ANS001, ...) side by side without seeing names, photos, college names, gender, or personal links — removing pedigree bias.',
   },
   {
     step: '07',
@@ -109,7 +109,7 @@ export const HowItWorksPage: React.FC = () => {
           </p>
           <div className="flex gap-3">
             <Button onClick={() => navigate('login')}>
-              Launch Demo Accounts
+              Sign In
               <ArrowRight className="h-4 w-4" />
             </Button>
             <Button variant="secondary" onClick={() => navigate('register')}>

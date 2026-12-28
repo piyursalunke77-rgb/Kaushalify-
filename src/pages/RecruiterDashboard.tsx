@@ -104,7 +104,7 @@ export const RecruiterDashboard: React.FC = () => {
           <p className="font-mono text-2xl font-semibold text-violet-300 tabular-nums mt-1">
             {avgMatch}%
           </p>
-          <p className="text-xs text-slate-500 mt-1">Rule-based demo engine</p>
+          <p className="text-xs text-slate-500 mt-1">Rule-based scoring</p>
         </Card>
       </div>
 

@@ -128,6 +128,8 @@ export interface StudentProfile {
   assessmentHistory: AssessmentHistoryItem[];
   accountStatus: 'active' | 'suspended';
   joinedAt: string;
+  lastLoginAt?: string;
+  loginCount?: number;
 }
 
 export interface RecruiterProfile {
@@ -141,6 +143,8 @@ export interface RecruiterProfile {
   photoUrl?: string;
   accountStatus: 'active' | 'suspended';
   joinedAt: string;
+  lastLoginAt?: string;
+  loginCount?: number;
 }
 
 export interface AdminProfile {
@@ -157,6 +161,9 @@ export interface CurrentUser {
   name: string;
   password?: string;
   preferredLanguage: SupportedLanguage;
+  joinedAt?: string;
+  lastLoginAt?: string;
+  loginCount?: number;
 }
 
 export type JobType =
@@ -297,6 +304,16 @@ export interface AuditLogEntry {
   actorRole: UserRole;
   targetLabel: string;
   details: string;
+  timestamp: string;
+}
+
+export interface LoginEvent {
+  id: string;
+  userId: string;
+  role: UserRole;
+  name: string;
+  email: string;
+  detail: string;
   timestamp: string;
 }
 

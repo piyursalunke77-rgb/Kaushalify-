@@ -40,8 +40,16 @@ export const JobDetailsPage: React.FC = () => {
 
   if (!job) {
     return (
-      <div className="min-h-screen bg-[#060B18] flex items-center justify-center text-slate-400">
-        Opportunity not found.
+      <div className="min-h-screen flex flex-col bg-[#060B18]">
+        <PublicHeader />
+        <main className="flex-1 flex flex-col items-center justify-center gap-4 px-4 text-center">
+          <p className="font-display text-xl font-semibold text-white">No opportunity selected</p>
+          <p className="text-sm text-slate-400">Browse available opportunities or publish a new role as a recruiter.</p>
+          <Button variant="secondary" onClick={() => navigate('opportunities')}>
+            Back to Opportunities
+          </Button>
+        </main>
+        <PublicFooter />
       </div>
     );
   }

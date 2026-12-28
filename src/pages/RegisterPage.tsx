@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
-import { useAppStore } from '../store/useAppStore';
+import { MAX_ADMIN_ACCOUNTS, useAppStore } from '../store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '../lib/i18n';
 import { SupportedLanguage, UserRole } from '../types';
 import { PublicHeader } from '../components/layout/PublicHeader';
@@ -22,10 +22,17 @@ export const RegisterPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const adminCount = state.registeredUsers.filter((u) => u.role === 'admin').length;
+  const adminLimitReached = adminCount >= MAX_ADMIN_ACCOUNTS;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    if (role === 'admin' && adminLimitReached) {
+      setError(`Maximum limit of ${MAX_ADMIN_ACCOUNTS} administrator accounts has been reached.`);
+      return;
+    }
     if (!name.trim()) {
       setError('Please enter your full name.');
       return;
@@ -57,6 +64,9 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
+  const roleLabel =
+    role === 'student' ? 'Candidate' : role === 'recruiter' ? 'Recruiter' : 'Administrator';
+
   return (
     <div className="min-h-screen flex flex-col hero-mesh">
       <PublicHeader />
@@ -65,43 +75,56 @@ export const RegisterPage: React.FC = () => {
           <CardHeader>
             <CardTitle className="text-2xl">Create your KAUSHLIFY account</CardTitle>
             <CardDescription>
-              Join as a candidate to verify skills or as a recruiter to hire blindly by merit.
+              Join as a candidate, recruiter, or administrator ({adminCount}/{MAX_ADMIN_ACCOUNTS} admin slots used).
             </CardDescription>
           </CardHeader>
           <CardContent>
             {/* Role selection */}
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#080F20] border border-white/10 mb-6">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#080F20] border border-white/10 mb-6">
               {(
                 [
-                  { id: 'student', label: 'Student / Candidate' },
-                  { id: 'recruiter', label: 'Recruiter / Company' },
+                  { id: 'student', label: 'Candidate' },
+                  { id: 'recruiter', label: 'Recruiter' },
+                  { id: 'admin', label: 'Admin' },
                 ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setRole(opt.id);
-                    setError(null);
-                  }}
-                  className={cn(
-                    'h-10 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer',
-                    role === opt.id
-                      ? 'bg-violet-600 text-white'
-                      : 'text-slate-300 hover:text-white'
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
+              ).map((opt) => {
+                const disabledAdmin = opt.id === 'admin' && adminLimitReached;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={disabledAdmin}
+                    onClick={() => {
+                      setRole(opt.id);
+                      setError(null);
+                    }}
+                    className={cn(
+                      'h-10 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed',
+                      role === opt.id
+                        ? 'bg-violet-600 text-white'
+                        : 'text-slate-300 hover:text-white'
+                    )}
+                  >
+                    {opt.id === 'admin' ? `Admin (${adminCount}/${MAX_ADMIN_ACCOUNTS})` : opt.label}
+                  </button>
+                );
+              })}
             </div>
+
+            {role === 'admin' && (
+              <p className="mb-4 text-xs text-cyan-200 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-3 py-2">
+                {adminLimitReached
+                  ? `All ${MAX_ADMIN_ACCOUNTS} administrator slots are occupied.`
+                  : `${MAX_ADMIN_ACCOUNTS - adminCount} of ${MAX_ADMIN_ACCOUNTS} administrator slots remaining.`}
+              </p>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
                 <Label htmlFor="reg-name">Full Name</Label>
                 <Input
                   id="reg-name"
-                  placeholder={role === 'student' ? 'e.g. Riya Kulkarni' : 'e.g. Sameer Rao'}
+                  placeholder="Enter your full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
@@ -113,7 +136,7 @@ export const RegisterPage: React.FC = () => {
                     <Label htmlFor="reg-company">Company Name</Label>
                     <Input
                       id="reg-company"
-                      placeholder="e.g. Vertex Cloud Labs"
+                      placeholder="Your company name"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                     />
@@ -184,8 +207,8 @@ export const RegisterPage: React.FC = () => {
                 </p>
               )}
 
-              <Button type="submit" className="w-full" size="lg">
-                Create {role === 'student' ? 'Candidate' : 'Recruiter'} Account
+              <Button type="submit" className="w-full" size="lg" disabled={role === 'admin' && adminLimitReached}>
+                Create {roleLabel} Account
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </form>

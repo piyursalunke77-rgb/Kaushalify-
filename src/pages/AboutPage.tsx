@@ -19,7 +19,7 @@ export const AboutPage: React.FC = () => {
     {
       title: 'Anonymous candidate evaluation',
       detail:
-        'Recruiters review ANON-IDs, verified skills, project evidence, and scores before ever seeing names, photos, universities, or contact details.',
+        'Recruiters review sequential ANS IDs (starting from ANS000), verified skills, project evidence, and scores before ever seeing names, photos, universities, or contact details.',
     },
     {
       title: 'Practical skill verification',
@@ -29,7 +29,7 @@ export const AboutPage: React.FC = () => {
     {
       title: 'Transparent matching rules',
       detail:
-        'A configurable rule-based demo scoring engine explains every point of the 0–100 match score so candidates know exactly what to improve.',
+        'A configurable rule-based scoring engine explains every point of the 0–100 match score so candidates know exactly what to improve.',
     },
     {
       title: 'Multilingual accessibility',
@@ -62,9 +62,9 @@ export const AboutPage: React.FC = () => {
               remain redacted in the application layer.
             </p>
             <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-              Prototype note: This application runs on persistent local demo data when Supabase is
-              not connected, uses a transparent rule-based scoring engine (not a trained AI/ML
-              model), and distinguishes verified platform assessments from self-uploaded documents.
+              Note: This app stores records in local browser storage when Supabase is not
+              connected, uses a transparent rule-based scoring engine (not a trained AI/ML model),
+              and distinguishes verified platform assessments from self-uploaded documents.
             </p>
             <div className="mt-7 flex gap-3">
               <Button onClick={() => navigate('how-it-works')}>

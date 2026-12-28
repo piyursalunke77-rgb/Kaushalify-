@@ -114,7 +114,7 @@ export const StudentDashboard: React.FC = () => {
             <div>
               <CardTitle>Recommended Opportunities</CardTitle>
               <CardDescription>
-                Ranked using our rule-based demo scoring engine (40/25/20/10/5 weights).
+                Ranked using our rule-based scoring engine (40/25/20/10/5 weights).
               </CardDescription>
             </div>
             <Button variant="ghost" size="sm" onClick={() => navigate('opportunities')}>
@@ -149,7 +149,7 @@ export const StudentDashboard: React.FC = () => {
                       <p className="font-mono text-lg font-semibold text-cyan-300 tabular-nums">
                         {match.overallScore}%
                       </p>
-                      <p className="text-[11px] text-slate-500">Demo match</p>
+                      <p className="text-[11px] text-slate-500">Match score</p>
                     </div>
                     <Button
                       size="sm"

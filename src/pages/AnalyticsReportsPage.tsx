@@ -16,7 +16,6 @@ import {
 } from 'recharts';
 import { Download } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { MONTHLY_TRENDS } from '../data/seedData';
 import { calculateSkillMatch } from '../lib/matching';
 import { exportToCsv } from '../lib/utils';
 import { DashboardShell } from '../components/layout/DashboardShell';
@@ -81,6 +80,29 @@ export const AnalyticsReportsPage: React.FC = () => {
     return { totalApps, shortlisted, shortlistingRate, avgMatch };
   }, [state.applications, state.students, state.jobs]);
 
+  const monthlyTrends = useMemo(() => {
+    const map = new Map<string, { month: string; applications: number; shortlisted: number; scoreSum: number; count: number }>();
+    state.applications.forEach((a) => {
+      const label = new Date(a.appliedAt).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+      const existing = map.get(label) ?? { month: label, applications: 0, shortlisted: 0, scoreSum: 0, count: 0 };
+      existing.applications += 1;
+      if (a.status === 'shortlisted' || a.status === 'interview') existing.shortlisted += 1;
+      const stu = state.students.find((s) => s.id === a.studentId);
+      const job = state.jobs.find((j) => j.id === a.jobId);
+      if (stu && job) {
+        existing.scoreSum += calculateSkillMatch(stu, job).overallScore;
+        existing.count += 1;
+      }
+      map.set(label, existing);
+    });
+    return Array.from(map.values()).map((entry) => ({
+      month: entry.month,
+      applications: entry.applications,
+      shortlisted: entry.shortlisted,
+      avgMatch: entry.count > 0 ? Math.round(entry.scoreSum / entry.count) : 0,
+    }));
+  }, [state.applications, state.students, state.jobs]);
+
   const handleExport = () => {
     const rows = state.applications.map((a) => {
       const s = state.students.find((st) => st.id === a.studentId);
@@ -105,7 +127,7 @@ export const AnalyticsReportsPage: React.FC = () => {
   return (
     <DashboardShell
       pageTitle="Analytics & Reports"
-      subtitle="Live metrics computed from platform state alongside historical demo trend lines."
+      subtitle="Live metrics computed strictly from real platform records."
       actions={
         <Button onClick={handleExport}>
           <Download className="h-4 w-4" />
@@ -146,7 +168,10 @@ export const AnalyticsReportsPage: React.FC = () => {
             <CardTitle>Most Demanded Skills</CardTitle>
             <CardDescription>Frequency across open job postings</CardDescription>
           </CardHeader>
-          <CardContent className="h-[280px]">
+          <CardContent className="h-[280px] flex items-center justify-center">
+            {demandedSkills.length === 0 ? (
+              <p className="text-sm text-slate-400">Publish opportunities to view skill demand.</p>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={demandedSkills} margin={{ top: 6, right: 12, left: -18, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
@@ -158,6 +183,7 @@ export const AnalyticsReportsPage: React.FC = () => {
                 <Bar dataKey="demand" name="Open Roles" fill="#7c3aed" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -166,7 +192,10 @@ export const AnalyticsReportsPage: React.FC = () => {
             <CardTitle>Candidate Skill Distribution</CardTitle>
             <CardDescription>Verified assessments vs self-declared skills</CardDescription>
           </CardHeader>
-          <CardContent className="h-[280px]">
+          <CardContent className="h-[280px] flex items-center justify-center">
+            {candidateSkillDist.length === 0 ? (
+              <p className="text-sm text-slate-400">No candidate skills recorded yet.</p>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={candidateSkillDist} margin={{ top: 6, right: 12, left: -18, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
@@ -180,17 +209,21 @@ export const AnalyticsReportsPage: React.FC = () => {
                 <Bar dataKey="declared" name="Self-declared" stackId="a" fill="#6366f1" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Recruitment Trends (Demo)</CardTitle>
-            <CardDescription>Applications, shortlists, and average match score (Jul–Dec)</CardDescription>
+            <CardTitle>Monthly Recruitment Trends</CardTitle>
+            <CardDescription>Live applications, shortlists, and average match score by month</CardDescription>
           </CardHeader>
-          <CardContent className="h-[280px]">
+          <CardContent className="h-[280px] flex items-center justify-center">
+            {monthlyTrends.length === 0 ? (
+              <p className="text-sm text-slate-400">Submit applications to generate trend data.</p>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={MONTHLY_TRENDS} margin={{ top: 6, right: 12, left: -16, bottom: 8 }}>
+              <LineChart data={monthlyTrends} margin={{ top: 6, right: 12, left: -16, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
                 <XAxis dataKey="month" tick={{ fill: '#94a3b8', fontSize: 12 }} />
                 <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} />
@@ -203,6 +236,7 @@ export const AnalyticsReportsPage: React.FC = () => {
                 <Line type="monotone" dataKey="avgMatch" name="Avg Match %" stroke="#34d399" strokeWidth={2} dot={{ r: 2 }} />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
 
@@ -211,7 +245,10 @@ export const AnalyticsReportsPage: React.FC = () => {
             <CardTitle>Opportunity Categories</CardTitle>
             <CardDescription>Mix of internships, fresher roles, projects, competitions, and freelance briefs</CardDescription>
           </CardHeader>
-          <CardContent className="h-[280px]">
+          <CardContent className="h-[280px] flex items-center justify-center">
+            {jobCategories.length === 0 ? (
+              <p className="text-sm text-slate-400">No opportunities published yet.</p>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -234,6 +271,7 @@ export const AnalyticsReportsPage: React.FC = () => {
                 />
               </PieChart>
             </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>

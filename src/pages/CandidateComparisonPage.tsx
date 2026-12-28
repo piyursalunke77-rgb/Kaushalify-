@@ -102,7 +102,7 @@ export const CandidateComparisonPage: React.FC = () => {
             <CardHeader>
               <CardTitle>Weighted Score Comparison</CardTitle>
               <CardDescription>
-                Rule-based demo scoring engine comparing {compared.length} candidates against {job?.title}.
+                Rule-based scoring engine comparing {compared.length} candidates against {job?.title}.
               </CardDescription>
             </CardHeader>
             <CardContent className="h-[300px]">

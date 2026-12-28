@@ -94,7 +94,7 @@ export const LandingPage: React.FC = () => {
               <p className="font-mono text-2xl sm:text-3xl font-semibold text-white tabular-nums">
                 {state.students.length}
               </p>
-              <p className="text-sm text-slate-400 mt-1">Demo candidates indexed</p>
+              <p className="text-sm text-slate-400 mt-1">Registered candidates</p>
             </div>
             <div>
               <p className="font-mono text-2xl sm:text-3xl font-semibold text-cyan-300 tabular-nums">
@@ -136,15 +136,15 @@ export const LandingPage: React.FC = () => {
                   01. True Blind Evaluation with Audited Reveals
                 </h3>
                 <p className="mt-2 text-sm text-slate-300 leading-relaxed max-w-xl">
-                  Recruiters see only an anonymous ID such as <span className="font-mono text-cyan-300">ANON-K219</span>,
+                  Recruiters see only an anonymous ID such as <span className="font-mono text-cyan-300">ANS000</span>,
                   verified skills, project summaries, and assessment scores. Names, photographs, college
                   names, universities, gender, and personal links are stripped in the data layer until a
                   shortlisted candidate&apos;s identity is explicitly revealed and logged.
                 </p>
               </div>
               <div className="mt-6">
-                <Button variant="secondary" size="sm" onClick={() => navigate('login')}>
-                  Try Recruiter Demo
+                <Button variant="secondary" size="sm" onClick={() => navigate('register')}>
+                  Open Recruiter Workspace
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -223,44 +223,61 @@ export const LandingPage: React.FC = () => {
             </Button>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5">
-            {featuredJobs.map((job) => (
-              <div
-                key={job.id}
-                className="rounded-xl border border-white/10 bg-[#0D162C]/85 p-6 flex flex-col justify-between hover:border-violet-400/40 transition-colors"
-              >
-                <div>
-                  <p className="text-xs text-slate-400">
-                    {job.companyName} <span aria-hidden="true">·</span> {job.jobType}{' '}
-                    <span aria-hidden="true">·</span> {job.workMode}
-                  </p>
-                  <h3 className="font-display text-lg font-semibold text-white mt-2">
-                    {job.title}
-                  </h3>
-                  <p className="text-sm text-slate-400 mt-2 line-clamp-2">{job.description}</p>
-                  <p className="text-xs text-cyan-300 mt-4">
-                    {job.requiredSkills.join(' · ')}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                  <span className="font-mono text-sm font-medium text-white tabular-nums">
-                    {formatCurrencyINR(job.salaryMin)}–{formatCurrencyINR(job.salaryMax)}
-                    <span className="text-xs text-slate-400 font-sans">
-                      /{job.salaryPeriod}
-                    </span>
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => navigate('job-details', { jobId: job.id })}
-                  >
-                    {t(state.language, 'common.viewDetails')}
-                  </Button>
-                </div>
+          {featuredJobs.length === 0 ? (
+            <div className="rounded-xl border border-white/10 bg-[#0D162C]/80 p-10 text-center space-y-4">
+              <p className="font-display text-lg font-semibold text-white">
+                No opportunities published yet
+              </p>
+              <p className="text-sm text-slate-400 max-w-md mx-auto">
+                Register as a recruiter to publish your first skill-weighted role, internship, project, or competition.
+              </p>
+              <div className="flex justify-center gap-3">
+                <Button onClick={() => navigate('register')}>Create Account</Button>
+                <Button variant="secondary" onClick={() => navigate('how-it-works')}>
+                  How It Works
+                </Button>
               </div>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-5">
+              {featuredJobs.map((job) => (
+                <div
+                  key={job.id}
+                  className="rounded-xl border border-white/10 bg-[#0D162C]/85 p-6 flex flex-col justify-between hover:border-violet-400/40 transition-colors"
+                >
+                  <div>
+                    <p className="text-xs text-slate-400">
+                      {job.companyName} <span aria-hidden="true">·</span> {job.jobType}{' '}
+                      <span aria-hidden="true">·</span> {job.workMode}
+                    </p>
+                    <h3 className="font-display text-lg font-semibold text-white mt-2">
+                      {job.title}
+                    </h3>
+                    <p className="text-sm text-slate-400 mt-2 line-clamp-2">{job.description}</p>
+                    <p className="text-xs text-cyan-300 mt-4">
+                      {job.requiredSkills.join(' · ')}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <span className="font-mono text-sm font-medium text-white tabular-nums">
+                      {formatCurrencyINR(job.salaryMin)}–{formatCurrencyINR(job.salaryMax)}
+                      <span className="text-xs text-slate-400 font-sans">
+                        /{job.salaryPeriod}
+                      </span>
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => navigate('job-details', { jobId: job.id })}
+                    >
+                      {t(state.language, 'common.viewDetails')}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Bottom Conversion Band */}
@@ -268,20 +285,20 @@ export const LandingPage: React.FC = () => {
           <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-950/70 via-[#0F1733] to-cyan-950/40 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                Explore all three role workspaces live
+                Get started with all three workspaces
               </h2>
               <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-xl">
-                Jump into pre-configured demo accounts for Student, Recruiter, and Administrator
-                workflows — complete with persistent local state.
+                Create a Student, Recruiter, or Administrator account to verify skills, post roles,
+                and evaluate candidates blindly.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
-              <Button size="lg" onClick={() => navigate('login')}>
-                Open Demo Login
+              <Button size="lg" onClick={() => navigate('register')}>
+                Create Account
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="secondary" onClick={() => navigate('how-it-works')}>
-                Read Workflow
+              <Button size="lg" variant="secondary" onClick={() => navigate('login')}>
+                Sign In
               </Button>
             </div>
           </div>
