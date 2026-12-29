@@ -21,11 +21,15 @@ export const RegisterPage: React.FC = () => {
   const [designation, setDesignation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const adminCount = state.registeredUsers.filter((u) => u.role === 'admin').length;
+  const adminCount = Math.max(
+    state.publicStats.adminCount,
+    state.registeredUsers.filter((u) => u.role === 'admin').length
+  );
   const adminLimitReached = adminCount >= MAX_ADMIN_ACCOUNTS;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -50,7 +54,8 @@ export const RegisterPage: React.FC = () => {
       return;
     }
 
-    const res = register({
+    setSubmitting(true);
+    const res = await register({
       role,
       name,
       email,
@@ -59,6 +64,7 @@ export const RegisterPage: React.FC = () => {
       companyName,
       designation,
     });
+    setSubmitting(false);
     if (!res.ok) {
       setError(res.error || 'Could not complete registration.');
     }
@@ -207,8 +213,13 @@ export const RegisterPage: React.FC = () => {
                 </p>
               )}
 
-              <Button type="submit" className="w-full" size="lg" disabled={role === 'admin' && adminLimitReached}>
-                Create {roleLabel} Account
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                disabled={submitting || (role === 'admin' && adminLimitReached)}
+              >
+                {submitting ? 'Creating account...' : `Create ${roleLabel} Account`}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </form>

@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'recruiter' | 'admin';
+export type UserRole = 'student' | 'recruiter' | 'admin' | 'owner';
 
 export type SupportedLanguage =
   | 'en'
@@ -164,7 +164,20 @@ export interface CurrentUser {
   joinedAt?: string;
   lastLoginAt?: string;
   loginCount?: number;
+  accountStatus?: 'active' | 'suspended';
 }
+
+export interface PlatformSettings {
+  retentionHours: number; // 0 = never auto-expire; default 24
+  sessionTtlHours: number; // default 24
+}
+
+export interface OwnerStatus {
+  claimed: boolean;
+  envConfigured: boolean;
+}
+
+export type ResetScope = 'all' | 'students' | 'recruiters' | 'admins' | 'logins' | 'jobs';
 
 export type JobType =
   | 'Full-Time Fresher'

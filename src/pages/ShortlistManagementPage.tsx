@@ -29,9 +29,9 @@ export const ShortlistManagementPage: React.FC = () => {
 
   const pendingReveal = shortlisted.find((s) => s.app.id === confirmAppId);
 
-  const handleConfirmReveal = () => {
+  const handleConfirmReveal = async () => {
     if (!confirmAppId) return;
-    const res = revealCandidateIdentity(confirmAppId);
+    const res = await revealCandidateIdentity(confirmAppId);
     if (!res.ok) {
       pushToast('Reveal denied', res.error, 'error');
     }

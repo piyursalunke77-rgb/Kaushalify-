@@ -13,10 +13,7 @@ import { MediaFallback } from '../components/shared/MediaFallback';
 export const LandingPage: React.FC = () => {
   const { state, navigate } = useAppStore();
   const featuredJobs = state.jobs.filter((j) => j.status === 'active').slice(0, 3);
-  const verifiedTotal = state.students.reduce(
-    (sum, s) => sum + s.technicalSkills.filter((sk) => sk.status === 'verified').length,
-    0
-  );
+  const verifiedTotal = state.publicStats.verifiedSkillCount;
 
   return (
     <div className="min-h-screen flex flex-col hero-mesh">
@@ -92,7 +89,7 @@ export const LandingPage: React.FC = () => {
           <div className="mt-14 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
             <div>
               <p className="font-mono text-2xl sm:text-3xl font-semibold text-white tabular-nums">
-                {state.students.length}
+                {state.publicStats.studentCount}
               </p>
               <p className="text-sm text-slate-400 mt-1">Registered candidates</p>
             </div>
@@ -104,7 +101,7 @@ export const LandingPage: React.FC = () => {
             </div>
             <div>
               <p className="font-mono text-2xl sm:text-3xl font-semibold text-white tabular-nums">
-                {state.jobs.filter((j) => j.status === 'active').length}
+                {state.publicStats.openJobsCount}
               </p>
               <p className="text-sm text-slate-400 mt-1">Open roles &amp; sprints</p>
             </div>
@@ -154,7 +151,7 @@ export const LandingPage: React.FC = () => {
               <div className="h-44 overflow-hidden">
                 <MediaFallback
                   src={ABOUT_PRISM_IMAGE}
-                  alt="Optical crystal prism splitting light into subtle purple and cyan spectrums"
+                  alt="Crystal prism reflecting cyan and royal purple light beams over dark mirrored water"
                   className="h-full w-full object-cover"
                 />
               </div>

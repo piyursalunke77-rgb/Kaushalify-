@@ -23,14 +23,14 @@ export const JobDetailsPage: React.FC = () => {
       : undefined;
   const match = student && job ? calculateSkillMatch(student, job) : null;
 
-  const handleApply = () => {
+  const handleApply = async () => {
     if (!state.currentUser) {
       pushToast('Sign in required', 'Sign in as a student to submit an anonymous application.', 'error');
       navigate('login');
       return;
     }
     if (!job) return;
-    const res = applyForJob(job.id, coverNote);
+    const res = await applyForJob(job.id, coverNote);
     if (!res.ok) {
       pushToast('Unable to apply', res.error, 'error');
     } else {

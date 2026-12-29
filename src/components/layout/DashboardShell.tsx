@@ -59,6 +59,15 @@ const ROLE_NAV: Record<UserRole, NavEntry[]> = {
     { labelKey: 'nav.notifications', route: 'notifications', icon: Bell },
     { labelKey: 'nav.settings', route: 'settings', icon: Settings },
   ],
+  owner: [
+    { labelKey: 'nav.dashboard', route: 'admin-dashboard', icon: LayoutDashboard },
+    { labelKey: 'nav.analytics', route: 'analytics-reports', icon: BarChart3 },
+    { labelKey: 'nav.manageJobs', route: 'manage-jobs', icon: FilePlus2 },
+    { labelKey: 'nav.blindCandidates', route: 'blind-candidates', icon: EyeOff },
+    { labelKey: 'nav.shortlist', route: 'shortlist-management', icon: ShieldCheck },
+    { labelKey: 'nav.notifications', route: 'notifications', icon: Bell },
+    { labelKey: 'nav.settings', route: 'settings', icon: Settings },
+  ],
 };
 
 interface DashboardShellProps {
@@ -84,8 +93,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const unreadCount = state.notifications.filter(
     (n) =>
       !n.read &&
-      (n.audienceRole === 'all' || n.audienceRole === user.role) &&
-      (!n.userId || n.userId === user.id || user.role === 'admin')
+      (n.audienceRole === 'all' ||
+        n.audienceRole === user.role ||
+        (user.role === 'owner' && n.audienceRole === 'admin')) &&
+      (!n.userId || n.userId === user.id || user.role === 'admin' || user.role === 'owner')
   ).length;
 
   const roleLabel =
@@ -93,6 +104,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       ? 'Candidate Workspace'
       : user.role === 'recruiter'
       ? 'Recruiter Workspace'
+      : user.role === 'owner'
+      ? 'Owner Master Console'
       : 'Admin Console';
 
   const SidebarContent = (

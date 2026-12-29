@@ -80,7 +80,7 @@ export const AboutPage: React.FC = () => {
             <div className="h-full min-h-[280px] overflow-hidden rounded-2xl border border-white/10">
               <MediaFallback
                 src={ABOUT_PRISM_IMAGE}
-                alt="Optical glass prism refracting light on dark slate representing objective hiring"
+                alt="Crystal prism reflecting cyan and royal purple light beams over dark mirrored water"
                 className="h-full w-full object-cover"
               />
             </div>

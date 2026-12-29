@@ -16,6 +16,7 @@ export function getCandidateViewForRole(
 ): BlindCandidateView {
   const canSeeIdentity =
     viewerRole === 'admin' ||
+    viewerRole === 'owner' ||
     viewerRole === 'student' ||
     (viewerRole === 'recruiter' && Boolean(application?.identityRevealed));
 

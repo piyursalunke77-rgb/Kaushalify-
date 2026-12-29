@@ -69,28 +69,28 @@ export const SettingsPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <p className="text-slate-200 font-medium">
-                {supabaseConfigured ? 'Supabase environment detected' : 'Local browser storage mode'}
+                {supabaseConfigured ? 'Supabase environment detected' : 'Shared Server Sync (Cross-Device)'}
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 {supabaseConfigured
                   ? 'Environment variables VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are configured.'
-                  : 'All edits, assessments, applications, reveals, and audit logs persist automatically in browser localStorage. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to plug in live Supabase Auth & Postgres.'}
+                  : 'Accounts, logins, jobs, applications, and audit logs sync live through the shared server. Default retention is 24 hours (configurable up to 7/30 days or Keep Forever by Admin/Owner). Note: container disk files can reset on full redeployment.'}
               </p>
             </CardContent>
           </Card>
 
-          {state.currentUser?.role === 'admin' ? (
+          {state.currentUser?.role === 'admin' || state.currentUser?.role === 'owner' ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Clear Local Data</CardTitle>
+                <CardTitle className="text-base">Reset Platform Data</CardTitle>
                 <CardDescription>
-                  Admin-only control: remove all locally stored accounts, jobs, applications, and logs in this browser.
+                  Admin/Owner control: clear all shared server accounts, jobs, applications, and login history across every device.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="destructive" className="w-full" onClick={resetDemoData}>
+                <Button variant="destructive" className="w-full" onClick={() => void resetDemoData('all')}>
                   <RotateCcw className="h-4 w-4" />
-                  Clear Local Data
+                  Reset Platform Data
                 </Button>
               </CardContent>
             </Card>
@@ -99,7 +99,7 @@ export const SettingsPage: React.FC = () => {
               <CardHeader>
                 <CardTitle className="text-base">Data Reset Access</CardTitle>
                 <CardDescription>
-                  Platform data reset is restricted exclusively to Administrator accounts.
+                  Platform data reset is restricted exclusively to Administrator and Owner accounts.
                 </CardDescription>
               </CardHeader>
             </Card>

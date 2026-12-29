@@ -70,13 +70,13 @@ export const OpportunitiesPage: React.FC = () => {
     setRemoteOnly(false);
   };
 
-  const handleQuickApply = (jobId: string) => {
+  const handleQuickApply = async (jobId: string) => {
     if (!state.currentUser) {
       pushToast('Sign in to apply', 'Create or sign in to a student account to apply anonymously.', 'error');
       navigate('login');
       return;
     }
-    const res = applyForJob(jobId);
+    const res = await applyForJob(jobId);
     if (!res.ok) {
       pushToast('Could not apply', res.error, 'error');
     }
