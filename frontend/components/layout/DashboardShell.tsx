@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
-import { AppRoute, UserRole } from '../../types';
+import { AppRoute, UserRole } from '../../../src/types';
 import { t } from '../../lib/i18n';
 import { cn } from '../../lib/utils';
 import { LanguageSelector } from './LanguageSelector';

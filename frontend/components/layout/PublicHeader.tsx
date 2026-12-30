@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { t } from '../../lib/i18n';
-import { AppRoute } from '../../types';
+import { AppRoute } from '../../../src/types';
 import { Button } from '../ui/button';
 import { LanguageSelector } from './LanguageSelector';
 import { cn } from '../../lib/utils';

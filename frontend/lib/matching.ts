@@ -1,4 +1,4 @@
-import { JobOpportunity, MatchBreakdown, MatchingWeights, StudentProfile } from '../types';
+import { JobOpportunity, MatchBreakdown, MatchingWeights, StudentProfile } from '../../src/types';
 
 export const DEFAULT_MATCH_WEIGHTS: MatchingWeights = {
   technicalSkills: 40,

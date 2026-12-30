@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { DEFAULT_MATCH_WEIGHTS } from '../lib/matching';
-import { ExperienceLevel, JobOpportunity, JobType, WorkMode } from '../types';
+import { ExperienceLevel, JobOpportunity, JobType, WorkMode } from '../../src/types';
 import { formatCurrencyINR } from '../lib/utils';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';

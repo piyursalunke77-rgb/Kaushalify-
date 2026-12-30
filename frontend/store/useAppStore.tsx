@@ -17,7 +17,7 @@ import {
   StudentProfile,
   SupportedLanguage,
   UserRole,
-} from '../types';
+} from '../../src/types';
 import { generateId } from '../lib/utils';
 import { getLanguageDir } from '../lib/i18n';
 

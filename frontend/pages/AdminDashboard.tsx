@@ -11,7 +11,7 @@ import {
   UserX,
 } from 'lucide-react';
 import { MAX_ADMIN_ACCOUNTS, useAppStore } from '../store/useAppStore';
-import { ResetScope } from '../types';
+import { ResetScope } from '../../src/types';
 import { formatRelativeDate, cn } from '../lib/utils';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';

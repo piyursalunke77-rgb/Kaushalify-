@@ -1,4 +1,4 @@
-import { BlindCandidateView, JobApplication, StudentProfile, UserRole } from '../types';
+import { BlindCandidateView, JobApplication, StudentProfile, UserRole } from '../../src/types';
 
 /**
  * Role-Based Blind Recruitment Redactor.

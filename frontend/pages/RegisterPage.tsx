@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { MAX_ADMIN_ACCOUNTS, useAppStore } from '../store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '../lib/i18n';
-import { SupportedLanguage, UserRole } from '../types';
+import { SupportedLanguage, UserRole } from '../../src/types';
 import { PublicHeader } from '../components/layout/PublicHeader';
 import { PublicFooter } from '../components/layout/PublicFooter';
 import { Button } from '../components/ui/button';

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Upload, ShieldCheck, Camera, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '../lib/i18n';
-import { SupportedLanguage } from '../types';
+import { SupportedLanguage } from '../../src/types';
 import { DashboardShell } from '../components/layout/DashboardShell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';

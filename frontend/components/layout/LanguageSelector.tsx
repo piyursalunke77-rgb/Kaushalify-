@@ -2,7 +2,7 @@ import React from 'react';
 import { Globe } from 'lucide-react';
 import { SUPPORTED_LANGUAGES } from '../../lib/i18n';
 import { useAppStore } from '../../store/useAppStore';
-import { SupportedLanguage } from '../../types';
+import { SupportedLanguage } from '../../../src/types';
 
 interface LanguageSelectorProps {
   compact?: boolean;

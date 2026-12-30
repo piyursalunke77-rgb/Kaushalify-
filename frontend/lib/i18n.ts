@@ -1,4 +1,4 @@
-import { LanguageOption, SupportedLanguage } from '../types';
+import { LanguageOption, SupportedLanguage } from '../../src/types';
 
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'en', nativeName: 'English', englishName: 'English', dir: 'ltr' },

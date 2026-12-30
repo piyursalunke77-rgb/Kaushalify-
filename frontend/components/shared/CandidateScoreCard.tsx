@@ -1,5 +1,5 @@
 import React from 'react';
-import { MatchBreakdown } from '../../types';
+import { MatchBreakdown } from '../../../src/types';
 import { Progress } from '../ui/progress';
 
 interface CandidateScoreCardProps {
